@@ -1,0 +1,108 @@
+{
+  "dataset": "IBM AML HI-Small synthetic transactions",
+  "sample_fraction": 0.2,
+  "class_balance": "Four unflagged accounts per flagged account, sampled before splitting",
+  "transactions_sampled": 897877,
+  "accounts": 5025,
+  "train_accounts": 3517,
+  "validation_accounts": 754,
+  "test_accounts": 754,
+  "fraud_prevalence_test": 0.2002652519893899,
+  "selected_model": "Gradient Boosting",
+  "validation": {
+    "Logistic Regression": {
+      "accuracy": 0.7055702917771883,
+      "precision": 0.36996336996337,
+      "recall": 0.6688741721854304,
+      "f1": 0.47641509433962265,
+      "roc_auc": 0.7679922682393772,
+      "pr_auc": 0.45221188266261503,
+      "confusion_matrix": [
+        [
+          431,
+          172
+        ],
+        [
+          50,
+          101
+        ]
+      ]
+    },
+    "Random Forest": {
+      "accuracy": 0.8143236074270557,
+      "precision": 0.5470085470085471,
+      "recall": 0.423841059602649,
+      "f1": 0.47761194029850745,
+      "roc_auc": 0.7978100666644701,
+      "pr_auc": 0.4962161005454021,
+      "confusion_matrix": [
+        [
+          550,
+          53
+        ],
+        [
+          87,
+          64
+        ]
+      ]
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.7811671087533156,
+      "precision": 0.4606741573033708,
+      "recall": 0.543046357615894,
+      "f1": 0.49848024316109424,
+      "roc_auc": 0.766850076329171,
+      "pr_auc": 0.5147967701902632,
+      "confusion_matrix": [
+        [
+          507,
+          96
+        ],
+        [
+          69,
+          82
+        ]
+      ]
+    }
+  },
+  "test": {
+    "accuracy": 0.76657824933687,
+    "precision": 0.42857142857142855,
+    "recall": 0.4966887417218543,
+    "f1": 0.4601226993865031,
+    "roc_auc": 0.7599639770243705,
+    "pr_auc": 0.5295790450263269,
+    "confusion_matrix": [
+      [
+        503,
+        100
+      ],
+      [
+        76,
+        75
+      ]
+    ]
+  },
+  "thresholds": {
+    "low": 0.05094334208669414,
+    "high": 0.95
+  },
+  "test_levels": {
+    "low": {
+      "count": 146,
+      "flagged": 7
+    },
+    "medium": {
+      "count": 589,
+      "flagged": 125
+    },
+    "high": {
+      "count": 19,
+      "flagged": 19
+    }
+  },
+  "versions": {
+    "scikit_learn": "1.8.0",
+    "pandas": "3.0.1"
+  }
+}

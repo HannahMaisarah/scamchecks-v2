@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+    }
+
+    // Users can only see and edit their own profile (and cannot make themselves admin)
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == "user";
+      allow update: if signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role;
+    }
+
+    // Each user's own check history and learning progress
+    match /assessments/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+    match /progress/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+
+    // Private submissions. A user may submit one report per account or phone.
+    match /reports/{id} {
+      allow get: if signedIn() && (isAdmin() || id.matches('^' + request.auth.uid + '_(account|phone)_[0-9]{6,20}$'));
+      allow list: if signedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && id == request.auth.uid + '_' + request.resource.data.type + '_' + request.resource.data.value
+        && request.resource.data.keys().hasAll(['uid', 'type', 'value', 'description', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'value', 'description', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.type in ['account', 'phone']
+        && ((request.resource.data.type == 'account' && request.resource.data.value.matches('^[0-9]{6,20}$'))
+          || (request.resource.data.type == 'phone' && request.resource.data.value.matches('^[0-9]{9,15}$')))
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 20
+        && request.resource.data.description.size() <= 1000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedAt', 'reviewedBy'])
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Only reviewed community matches are exposed to the public checker.
+    match /reportedAccounts/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Articles, videos and quizzes: anyone can read, only admins can edit
+    match /content/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
